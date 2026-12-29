@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; font-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find your frames</title>
+<meta name="description" content="Scan your face, see which glasses suit it, and try them on live.">
+<meta name="theme-color" content="#f3f5f4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frames">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div class="app" id="app" data-screen="start">
+
+  <main class="screen start" id="start">
+    <h1 class="chart" aria-label="Find your frames">
+      <span aria-hidden="true">F</span>
+      <span aria-hidden="true">IND</span>
+      <span aria-hidden="true">YOUR</span>
+      <span aria-hidden="true">FRAMES</span>
+    </h1>
+    <div class="start-foot">
+      <p id="start-text">Scan your face to see which glasses suit it and why, then try them on live.</p>
+      <div class="stack">
+        <button class="btn primary" id="btn-scan" type="button">Scan my face</button>
+        <button class="btn" id="btn-report" type="button" hidden>See my analysis</button>
+        <button class="btn" id="btn-live" type="button">Try glasses without a scan</button>
+      </div>
+      <p class="small">The camera picture is processed on your phone and never uploaded.</p>
+    </div>
+  </main>
+
+  <section class="screen camera" id="camera" aria-label="Camera" hidden>
+    <div class="view" id="view">
+      <video id="video" playsinline muted autoplay disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <canvas id="stage" aria-label="Camera picture with glasses" role="img"></canvas>
+      <svg class="guide" id="guide" viewBox="0 0 100 130" aria-hidden="true" hidden>
+        <ellipse cx="50" cy="65" rx="42" ry="58" pathLength="100" class="guide-track"/>
+        <path d="M50 7 A42 58 0 1 1 49.99 7" pathLength="100" class="guide-fill" id="guide-fill"/>
+      </svg>
+      <p class="view-hint" id="view-hint" role="status" hidden></p>
+      <div class="loading" id="loading" role="status" hidden><p id="loading-text">Starting the camera</p><progress id="loading-bar" max="1"></progress></div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      <button class="chip view-top4" id="btn-top4" type="button">Shoot my top 4</button>
+      <button class="chip view-adjust" id="btn-adjust" type="button" aria-expanded="false" aria-controls="adjust">Adjust</button>
+    </div>
+
+    <div class="panel scan-panel" id="scan-panel" hidden>
+      <ol class="steps" id="scan-steps" aria-hidden="true"><li>Front</li><li>One side</li><li>Other side</li></ol>
+      <p class="scan-title" id="scan-title"></p>
+      <p class="scan-hint" id="scan-hint" aria-live="polite"></p>
+      <div class="row">
+        <button class="btn" id="btn-scan-cancel" type="button">Skip the scan</button>
+        <button class="btn" id="btn-scan-skip" type="button" hidden>Skip this turn</button>
+      </div>
+    </div>
+
+    <div class="panel tray" id="tray" hidden>
+      <div class="adjust" id="adjust" hidden>
+        <div class="adjust-row"><span id="lab-size">Size</span>
+          <button class="round" id="size-down" type="button" aria-label="Smaller">&minus;</button>
+          <output id="size-out" aria-labelledby="lab-size"></output>
+          <button class="round" id="size-up" type="button" aria-label="Larger">+</button></div>
+        <div class="adjust-row"><label for="height">Height on nose</label><input id="height" type="range" min="-8" max="8" step="0.5" value="0"></div>
+        <button class="btn text" id="adjust-reset" type="button">Reset</button>
+      </div>
+      <div class="tray-head">
+        <div class="tray-title"><h2 id="frame-name"></h2><p id="frame-size" class="small"></p></div>
+        <div class="swatches" id="swatches" role="group" aria-label="Colour"></div>
+      </div>
+      <p class="reason" id="frame-reason"></p>
+      <div class="carousel" id="carousel" role="group" aria-label="Frames"></div>
+      <div class="controls">
+        <button class="btn small-btn" id="btn-analysis" type="button">Analysis</button>
+        <button class="shutter" id="btn-shutter" type="button" aria-label="Take photo"></button>
+        <button class="btn small-btn" id="btn-photos" type="button">Photos</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="screen sheet" id="report" hidden>
+    <div class="scroll" id="report-body" tabindex="-1"></div>
+    <div class="bar"><button class="btn" id="btn-rescan" type="button">Scan again</button><button class="btn primary" id="btn-try" type="button">Try them live</button></div>
+  </main>
+
+  <main class="screen sheet" id="photos" hidden>
+    <header class="top"><button class="btn small-btn" id="btn-photos-back" type="button">Back</button><h2 id="photos-title">Photos</h2></header>
+    <div class="scroll" id="photos-body" tabindex="-1"></div>
+    <div class="bar" id="photos-bar">
+      <button class="btn" id="btn-delete" type="button" disabled>Delete</button>
+      <button class="btn" id="btn-share" type="button" disabled>Share</button>
+      <button class="btn primary" id="btn-compare" type="button" disabled>Compare</button>
+    </div>
+  </main>
+
+  <main class="screen sheet" id="compare" hidden>
+    <header class="top"><button class="btn small-btn" id="btn-compare-back" type="button">Back</button><h2>Compare</h2></header>
+    <div class="scroll" id="compare-body" tabindex="-1"></div>
+    <div class="bar"><button class="btn primary" id="btn-share-compare" type="button">Share as one picture</button></div>
+  </main>
+
+  <main class="screen sheet problem" id="problem" hidden>
+    <div class="scroll"><h2 id="problem-title" tabindex="-1"></h2><p id="problem-text"></p></div>
+    <div class="bar"><button class="btn" id="btn-problem-back" type="button">Back to start</button><button class="btn primary" id="btn-retry" type="button">Try again</button></div>
+  </main>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</div>
+<noscript>This app needs JavaScript to use the camera.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

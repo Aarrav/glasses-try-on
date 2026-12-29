@@ -1,0 +1,24 @@
+{
+  "name": "glasses-try-on",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Analyses your face and shows which glasses suit you, live on your phone camera.",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-wasm.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-wasm.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "clipper-lib": "^6.4.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}
