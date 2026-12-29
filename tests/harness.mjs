@@ -4,7 +4,8 @@ import { chromium } from 'playwright';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+// The app's own address counts as local, so the tests can also run against the deployed site.
+const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]', ...(process.env.APP_URL ? [new URL(process.env.APP_URL).hostname] : [])]);
 
 export async function launch({ video = process.env.FAKE_VIDEO, viewport = { width: 393, height: 852 }, dpr = 3, context: extra = {} } = {}) {
   if (!video || !existsSync(video)) throw new Error(`FAKE_VIDEO must point to an .mjpeg or .y4m clip (got ${video})`);
